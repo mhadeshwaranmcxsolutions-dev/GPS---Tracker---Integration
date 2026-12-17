@@ -14,7 +14,7 @@ Live GPS tracking for MCX lorries (location only).
 ## How it fits together
 
 ```
-                         DigitalOcean server (gps.yourcompany.com)                 Vercel (track.yourcompany.com)
+                         DigitalOcean server (gps.mcx-solutions.tech)                 Vercel (track.mcx-solutions.tech)
  phone / tracker ──► receiver ──► PostgreSQL ◄── private API ◄──── HTTPS + secret key ──── website ◄── you
                    (5055, 5023)       │
                                 backup (nightly)
@@ -89,7 +89,7 @@ On the laptop, put `-f docker-compose.yml -f docker-compose.local.yml` after `do
    Phone and laptop must be on the same Wi-Fi. Your laptop firewall may ask to allow Docker; say yes.
 6. Walk around. Your phone appears on the live map.
 
-After deploying, use `https://gps.yourcompany.com/osmand` as the Server URL instead.
+After deploying, use `https://gps.mcx-solutions.tech/osmand` as the Server URL instead.
 
 ---
 
@@ -115,8 +115,8 @@ Only `.env.example` (with placeholder values) is in git. Never paste real passwo
 3. Add it to the list in `receiver/src/protocols/index.js` and publish its port in `docker-compose.yml`.
 
 `gt06.js` is a complete example. To switch it on for real Concox/Jimi trackers, set `GT06_ENABLED=true` in `.env`,
-restart, and set the tracker's server to `gps.yourcompany.com` port `5023` (usually by SMS command,
-e.g. `SERVER,1,gps.yourcompany.com,5023,0#`; check your model's manual). GT06 support has been tested against
+restart, and set the tracker's server to `gps.mcx-solutions.tech` port `5023` (usually by SMS command,
+e.g. `SERVER,1,gps.mcx-solutions.tech,5023,0#`; check your model's manual). GT06 support has been tested against
 the protocol specification but not yet a physical device, so watch `docker compose logs receiver` the first time.
 
 ## Tests

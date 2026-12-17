@@ -11,7 +11,7 @@ const API_KEY = process.env.API_KEY || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 
 const problems = [];
-if (!API_URL) problems.push('API_URL is not set (e.g. https://gps.yourcompany.com/api)');
+if (!API_URL) problems.push('API_URL is not set (e.g. https://gps.mcx-solutions.tech/api)');
 if (API_KEY.length < 32) problems.push('API_KEY must be the same 32+ character key as on the server');
 if (SESSION_SECRET.length < 32 || SESSION_SECRET.startsWith('replace-with')) problems.push('SESSION_SECRET must be a random string of at least 32 characters');
 if (problems.length) console.error('Configuration problem:\n- ' + problems.join('\n- '));

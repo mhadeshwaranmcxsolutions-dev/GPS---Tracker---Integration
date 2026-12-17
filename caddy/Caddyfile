@@ -1,9 +1,9 @@
-# Server (production). SITE_ADDRESS in .env is e.g. gps.yourcompany.com,
+# Server (production). SITE_ADDRESS in .env is e.g. gps.mcx-solutions.tech,
 # and Caddy gets a free HTTPS certificate for it automatically.
 {$SITE_ADDRESS} {
 	encode gzip
 
-	# Phones (Traccar Client) send positions here: https://gps.yourcompany.com/osmand
+	# Phones (Traccar Client) send positions here: https://gps.mcx-solutions.tech/osmand
 	handle_path /osmand* {
 		reverse_proxy receiver:5055
 	}
