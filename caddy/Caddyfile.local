@@ -1,0 +1,9 @@
+# Laptop testing: plain http on http://localhost:8080
+:80 {
+	handle_path /osmand* {
+		reverse_proxy receiver:5055
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

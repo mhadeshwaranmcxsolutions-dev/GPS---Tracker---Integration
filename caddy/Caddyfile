@@ -1,16 +1,20 @@
-# SITE_ADDRESS comes from .env
-#   laptop: ":80"                  -> plain http, no certificate
-#   server: "track.yourcompany.com" -> Caddy gets a free HTTPS certificate automatically
+# Server (production). SITE_ADDRESS in .env is e.g. gps.yourcompany.com,
+# and Caddy gets a free HTTPS certificate for it automatically.
 {$SITE_ADDRESS} {
 	encode gzip
 
-	# Phones can also send OsmAnd data over HTTPS: https://track.yourcompany.com/osmand
+	# Phones (Traccar Client) send positions here: https://gps.yourcompany.com/osmand
 	handle_path /osmand* {
 		reverse_proxy receiver:5055
 	}
 
+	# Private API used by the website on Vercel (needs the API key)
+	handle_path /api/* {
+		reverse_proxy api:4000
+	}
+
 	handle {
-		reverse_proxy web:3000
+		respond "MCX GPS server" 200
 	}
 
 	header {

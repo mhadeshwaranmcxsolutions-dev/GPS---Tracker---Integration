@@ -1,0 +1,28 @@
+# Laptop testing only. Adds the website (normally on Vercel) and the fake-lorry simulator,
+# and serves everything at http://localhost:8080 without HTTPS.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+    depends_on: [api]
+
+  caddy:
+    volumes:
+      - ./caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro
+    depends_on: [web, api, receiver]
+
+  simulator:
+    build: ./simulator
+    restart: unless-stopped
+    environment:
+      RECEIVER_URL: http://receiver:5055
+      DEVICES: ${SIM_DEVICES:-SIM001,SIM002,SIM003}
+      INTERVAL_SEC: ${SIM_INTERVAL_SEC:-5}
+    depends_on: [receiver]

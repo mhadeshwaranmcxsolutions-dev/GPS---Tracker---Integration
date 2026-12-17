@@ -1,6 +1,8 @@
-# MCX lorry tracking: everything on one machine.
-#   Laptop test:  docker compose --profile demo up -d --build   (includes the simulator)
+# MCX lorry tracking: the server part (receiver, database, private API, HTTPS, backups).
+# The website runs on Vercel in production.
 #   Server:       docker compose up -d --build
+#   Laptop test:  docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#                 (adds the website and the simulator, see docker-compose.local.yml)
 # All settings and secrets come from the .env file next to this one.
 
 x-common: &common
@@ -43,14 +45,14 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
-  web:
+  api:
     <<: *common
-    build: ./web
+    build: ./api
     environment:
       <<: *db-env
+      API_KEY: ${API_KEY:?set API_KEY in .env}
       ADMIN_USERNAME: ${ADMIN_USERNAME:?set ADMIN_USERNAME in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
-      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
       DEMO_VEHICLES: ${DEMO_VEHICLES:-false}
     depends_on:
       db: { condition: service_healthy }
@@ -67,7 +69,7 @@ services:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data      # HTTPS certificates live here
       - caddy_config:/config
-    depends_on: [web, receiver]
+    depends_on: [api, receiver]
 
   backup:
     <<: *common
@@ -82,17 +84,6 @@ services:
       - ./backups:/backups
     depends_on:
       db: { condition: service_healthy }
-
-  # Fake lorries around Kuala Lumpur. Only starts with:  --profile demo
-  simulator:
-    <<: *common
-    build: ./simulator
-    profiles: ["demo"]
-    environment:
-      RECEIVER_URL: http://receiver:5055
-      DEVICES: ${SIM_DEVICES:-SIM001,SIM002,SIM003}
-      INTERVAL_SEC: ${SIM_INTERVAL_SEC:-5}
-    depends_on: [receiver]
 
 volumes:
   pgdata:

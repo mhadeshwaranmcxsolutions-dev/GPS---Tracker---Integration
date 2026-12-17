@@ -51,7 +51,7 @@ function step(l) {
     l.stopLeft -= INTERVAL_SEC;
     l.speedKmh = 0;
   } else {
-    if (Math.random() < 0.04) l.stopLeft = 15 + Math.random() * 60; // occasional stop
+    if (Math.random() < 0.004 * INTERVAL_SEC) l.stopLeft = 15 + Math.random() * 60; // a stop every ~4 min on average
     // drift speed between 20 and 80 km/h
     l.speedKmh = Math.min(80, Math.max(20, l.speedKmh + (Math.random() - 0.5) * 15));
     let metres = (l.speedKmh / 3.6) * INTERVAL_SEC;

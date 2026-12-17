@@ -1,6 +1,10 @@
 # Deploying to the server (step by step)
 
-This guide puts the tracker on one DigitalOcean server at `https://track.yourcompany.com`.
+The system lives in two places:
+
+- **DigitalOcean server** at `gps.yourcompany.com`: receives GPS data, stores it, makes backups, and runs a private API.
+- **Vercel** at `track.yourcompany.com`: the website you and your staff log in to.
+
 Replace `yourcompany.com` with your real domain everywhere below.
 Lines in grey boxes are commands: copy them, paste them into the terminal, press Enter.
 
@@ -28,8 +32,8 @@ Inbound rules (delete anything else):
 | Type | Protocol | Port | Why |
 |------|----------|------|-----|
 | SSH | TCP | 22 | So you can log in |
-| HTTP | TCP | 80 | Website (redirects to HTTPS) + certificate checks |
-| HTTPS | TCP | 443 | Website |
+| HTTP | TCP | 80 | HTTPS certificate checks (redirects to HTTPS) |
+| HTTPS | TCP | 443 | Phones over HTTPS + the private API the website uses |
 | Custom | TCP | 5055 | Phones using Traccar Client over plain HTTP |
 | Custom | TCP | 5023 | GT06 trackers (only needed once you use them) |
 
@@ -37,23 +41,24 @@ Under **Apply to Droplets**, pick `mcx-tracker`, then **Create Firewall**.
 
 > Use this DigitalOcean firewall rather than `ufw` on the server: Docker opens ports itself and goes around `ufw`.
 
-## Step 3: Add the DNS record in Vercel
+## Step 3: Add the server's DNS record in Vercel
 
 1. Go to https://vercel.com → your team → **Domains** (left sidebar) → click `yourcompany.com` → **DNS Records** tab.
 2. Click **Add record** and fill in exactly:
 
    | Field | Value |
    |-------|-------|
-   | Name  | `track` |
+   | Name  | `gps` |
    | Type  | `A` |
    | Value | `YOUR_SERVER_IP` |
    | TTL   | `60` |
-   | Comment | `MCX lorry tracker` |
+   | Comment | `MCX GPS server` |
 
-3. Click **Add record**. Make sure there is no other `A`, `AAAA` or `CNAME` record named `track`.
+3. Click **Add record**. Make sure there is no other `A`, `AAAA` or `CNAME` record named `gps`.
+   (The `track` record for the website is added in Step 9; Vercel does it for you.)
 4. Wait 5 minutes, then check from your laptop:
    ```
-   nslookup track.yourcompany.com
+   nslookup gps.yourcompany.com
    ```
    It should show `YOUR_SERVER_IP`. If it doesn't yet, wait a bit longer. Do not start Step 7 until it does, because the HTTPS certificate needs it.
 
@@ -99,20 +104,22 @@ The repository is private, so the server needs a read-only key.
 
 ```
 cp .env.example .env
-openssl rand -hex 24      # run 3 times, use the outputs below
+openssl rand -hex 32      # run 3 times, use the outputs below
 nano .env
 ```
 In the editor (arrow keys to move), change these lines:
 
 ```
-SITE_ADDRESS=track.yourcompany.com
+SITE_ADDRESS=gps.yourcompany.com
 HTTP_PORT=80
 POSTGRES_PASSWORD=<first random value>
+API_KEY=<second random value>
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=<a password you will remember, 12+ characters>
-SESSION_SECRET=<second random value><third random value>
 DEMO_VEHICLES=false
 ```
+Keep the **third** random value for Vercel's `SESSION_SECRET` in Step 9. Copy the `API_KEY` value somewhere safe for a moment too, because Vercel needs the same value.
+(`SESSION_SECRET` in this file is only used on your laptop; leave it.)
 Save: **Ctrl+O**, **Enter**, then exit: **Ctrl+X**.
 
 Protect the file so only root can read it:
@@ -130,18 +137,50 @@ All services should show `running` (or `healthy`). Check that HTTPS worked:
 ```
 docker compose logs caddy | grep -i certificate
 ```
-You should see "certificate obtained successfully". Now open **https://track.yourcompany.com** and log in.
+You should see "certificate obtained successfully". Open **https://gps.yourcompany.com** in your browser:
+it should just say `MCX GPS server`. That's correct; the website itself goes on Vercel next.
+
+## Step 8: Put the website on Vercel
+
+1. Make sure Vercel can see the repo: in Vercel go to **Account Settings → Authentication / Git** (or follow the prompt in the next step)
+   and allow access to `mhadeshwaranmcxsolutions-dev/GPS---Tracker---Integration`.
+2. In Vercel, click **Add New… → Project**, find **GPS---Tracker---Integration** and click **Import**.
+3. On the setup screen:
+   - **Root Directory:** click **Edit** and choose `web`. (Important: not the top folder.)
+   - **Framework Preset:** Vercel should pick **Express** by itself. Leave build settings empty.
+   - **Environment Variables:** add these three:
+
+     | Name | Value |
+     |------|-------|
+     | `API_URL` | `https://gps.yourcompany.com/api` |
+     | `API_KEY` | exactly the same `API_KEY` as in the server's `.env` |
+     | `SESSION_SECRET` | the third random value from Step 6 |
+
+4. Click **Deploy**. When it finishes, open the `….vercel.app` link it shows and log in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+   The website runs in Vercel's Singapore region (set in `web/vercel.json`) so it's close to the server.
+
+## Step 9: Give the website its address (`track.yourcompany.com`)
+
+1. In the Vercel project go to **Settings → Domains → Add Domain**, type `track.yourcompany.com`, and confirm.
+2. Because your domain's DNS is already managed by Vercel, Vercel adds the `track` record for you.
+   If it shows "Invalid Configuration", check **Domains → yourcompany.com → DNS Records** has no old `track` record, and delete any you find.
+3. After a minute, open **https://track.yourcompany.com** and log in.
 
 **First things to do on the website:**
 1. **Account → Change password** if you want a different one.
 2. **Vehicles → Add a lorry** for each phone/tracker, using its exact device ID / IMEI.
 
-## Step 8: Connect phones and trackers
+From now on, every push to the `main` branch on GitHub redeploys the website automatically.
 
-- **Traccar Client app:** Server URL `https://track.yourcompany.com/osmand`, Device identifier = the ID you registered.
+> **Vercel plan:** Vercel's free Hobby plan is for personal, non-commercial use. For a company site, use a Pro plan
+> (or the same team/plan your other MCX sites use).
+
+## Step 10: Connect phones and trackers
+
+- **Traccar Client app:** Server URL `https://gps.yourcompany.com/osmand`, Device identifier = the ID you registered.
 - **GT06 / Concox / Jimi trackers:** in `.env` set `GT06_ENABLED=true`, then run `docker compose up -d`.
-  Point the tracker at `track.yourcompany.com` port `5023`. Usually that's done by SMS to the tracker's SIM, for example
-  `SERVER,1,track.yourcompany.com,5023,0#` (check your model's manual). Register its 15-digit IMEI on the Vehicles page.
+  Point the tracker at `gps.yourcompany.com` port `5023`. Usually that's done by SMS to the tracker's SIM, for example
+  `SERVER,1,gps.yourcompany.com,5023,0#` (check your model's manual). Register its 15-digit IMEI on the Vehicles page.
   Watch it connect with `docker compose logs -f receiver`.
 
 ---
@@ -164,18 +203,20 @@ You should see "certificate obtained successfully". Now open **https://track.you
 **Restoring a backup** (this replaces all current data):
 ```
 cd /opt/GPS---Tracker---Integration
-docker compose stop web receiver
+docker compose stop api receiver
 docker compose exec -T db sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/tracker-YYYYMMDD-HHMM.dump
-docker compose start web receiver
+docker compose start api receiver
 ```
 
 ## Updating to a new version
 
-```
-cd /opt/GPS---Tracker---Integration
-git pull
-docker compose up -d --build
-```
+- **Website:** automatic. Vercel redeploys whenever `main` changes on GitHub.
+- **Server:**
+  ```
+  cd /opt/GPS---Tracker---Integration
+  git pull
+  docker compose up -d --build
+  ```
 
 ## Everyday commands
 
@@ -190,7 +231,10 @@ docker compose up -d --build
 
 | Problem | Fix |
 |---|---|
-| Site doesn't load / certificate error | Check `nslookup track.yourcompany.com` shows your server IP, ports 80 and 443 are in the firewall, then `docker compose restart caddy` and read `docker compose logs caddy`. |
-| Can't log in | Username/password come from `.env` **only the first time** the site starts. To reset: `docker compose exec db psql -U tracker -d tracker -c "DELETE FROM users;"`, then `docker compose restart web` (recreates the admin from `.env`). |
+| `https://gps.yourcompany.com` doesn't load / certificate error | Check `nslookup gps.yourcompany.com` shows your server IP, ports 80 and 443 are in the firewall, then `docker compose restart caddy` and read `docker compose logs caddy`. |
+| Website says "Website is not configured yet" | A Vercel environment variable is missing or too short. Fix it in Vercel → Settings → Environment Variables, then **Deployments → ⋯ → Redeploy**. |
+| Website says "Cannot reach the tracking server" | The server is down or `API_URL` is wrong. Open `https://gps.yourcompany.com` (should say `MCX GPS server`) and run `docker compose ps` on the server. |
+| Login says "API keys do not match" | `API_KEY` must be **exactly** the same in Vercel and in the server's `.env`. Fix it in Vercel, then redeploy. |
+| Login says wrong password | The admin account is created from `.env` **only the first time** the server starts. To reset it: `docker compose exec db psql -U tracker -d tracker -c "DELETE FROM users;"` then `docker compose restart api`. |
 | Lorry not showing | On the Vehicles page check the device ID matches exactly and the lorry is Active. `docker compose logs receiver` shows "rejected unregistered device …" if the ID is wrong. |
-| `web` keeps restarting | `docker compose logs web`. Usually `SESSION_SECRET` is too short or still the example text. |
+| `api` keeps restarting | `docker compose logs api`. Usually `API_KEY` is too short or still the example text. |

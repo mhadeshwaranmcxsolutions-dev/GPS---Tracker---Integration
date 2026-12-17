@@ -20,7 +20,7 @@
     const e = new URLSearchParams(location.search).get('error');
     if (e) {
       const el = document.getElementById('err');
-      el.textContent = e === 'locked' ? 'Too many failed attempts. Try again in 15 minutes.' : 'Wrong username or password.';
+      el.textContent = e === 'locked' ? 'Too many failed attempts. Try again in 15 minutes.' : e === 'server' ? 'Cannot reach the tracking server. Try again in a minute.' : e === 'key' ? 'The website and server API keys do not match. Check API_KEY in Vercel.' : 'Wrong username or password.';
       el.classList.add('show');
     }
   </script>
