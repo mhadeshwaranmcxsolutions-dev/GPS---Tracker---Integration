@@ -12,8 +12,8 @@ const SESSION_SECRET = process.env.SESSION_SECRET || '';
 
 const problems = [];
 if (!API_URL) problems.push('API_URL is not set (e.g. https://gps.mcx-solutions.tech/api)');
-if (API_KEY.length < 32) problems.push('API_KEY must be the same 32+ character key as on the server');
-if (SESSION_SECRET.length < 32 || SESSION_SECRET.startsWith('replace-with')) problems.push('SESSION_SECRET must be a random string of at least 32 characters');
+if (API_KEY.length < 32 || API_KEY.startsWith('replace-with')) problems.push('API_KEY must be a random string of at least 32 characters, the same as on the server (it is still empty, too short, or the example text)');
+if (SESSION_SECRET.length < 32 || SESSION_SECRET.startsWith('replace-with')) problems.push('SESSION_SECRET must be a random string of at least 32 characters (it is still empty, too short, or the example text)');
 if (problems.length) console.error('Configuration problem:\n- ' + problems.join('\n- '));
 
 // Pages are read once at start-up (static paths so Vercel bundles them).
@@ -45,7 +45,10 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 app.use((req, res, next) => {
-  if (problems.length) return res.status(500).send('Website is not configured yet. Check its environment variables.');
+  if (problems.length) {
+    // Only variable names are shown, never their values.
+    return res.status(500).type('text').send('Website is not configured yet. Fix these settings, then restart the website:\n\n- ' + problems.join('\n- '));
+  }
   next();
 });
 app.use(cookieSession({

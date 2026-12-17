@@ -54,7 +54,11 @@ Live GPS tracking for MCX lorries (location only).
    - `POSTGRES_PASSWORD`: any long password
    - `ADMIN_PASSWORD`: the password you'll log in with (8+ characters)
    - `API_KEY` and `SESSION_SECRET`: two different random strings of at least 32 characters.
-     Mac/Linux: run `openssl rand -hex 32` and paste the result. Windows: just type about 40 random letters and numbers.
+     Mac/Linux: run `openssl rand -hex 32`. Windows PowerShell: run
+     `-join (1..64 | % { '{0:x}' -f (Get-Random -Max 16) })`.
+     Run it twice and paste one result into each line. Don't leave the example text `replace-with-...`.
+
+   After any change to `.env`, apply it with the same `up -d` command as in step 3 (a plain `restart` does not re-read `.env`).
 
    Leave the rest as it is. `DEMO_VEHICLES=true` creates 3 demo lorries for the simulator.
 3. Start everything. On your laptop the website runs in Docker too, together with the simulator:
