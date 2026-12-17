@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip history · MCX Lorry Tracking</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="split">
+    <aside>
+      <h2>Trip history</h2>
+      <form id="f" class="form-stack">
+        <div><label for="vehicle">Lorry</label><select id="vehicle" required></select></div>
+        <div><label for="from">From</label><input id="from" type="datetime-local" required></div>
+        <div><label for="to">To</label><input id="to" type="datetime-local" required></div>
+        <button type="submit">Show route</button>
+        <p id="msg" class="msg"></p>
+      </form>
+      <div id="summary" class="summary"></div>
+    </aside>
+    <div id="map" class="map"></div>
+  </main>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/js/history.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · MCX Lorry Tracking</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><div class="brand">MCX <span>Lorry Tracking</span></div></header>
+  <div class="login-wrap">
+    <form class="panel login-box form-stack" method="post" action="/login">
+      <h1>Sign in</h1>
+      <div><label for="u">Username</label><input id="u" name="username" autocomplete="username" required autofocus></div>
+      <div><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+      <button type="submit">Sign in</button>
+      <p id="err" class="msg error"></p>
+    </form>
+  </div>
+  <script>
+    const e = new URLSearchParams(location.search).get('error');
+    if (e) {
+      const el = document.getElementById('err');
+      el.textContent = e === 'locked' ? 'Too many failed attempts. Try again in 15 minutes.' : 'Wrong username or password.';
+      el.classList.add('show');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicles · MCX Lorry Tracking</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Vehicles</h1>
+    <form id="add" class="panel" style="margin-bottom:20px">
+      <h3>Add a lorry</h3>
+      <div class="grid-form">
+        <div><label for="name">Name</label><input id="name" placeholder="e.g. Lorry 7" required maxlength="100"></div>
+        <div><label for="plate">Plate number</label><input id="plate" placeholder="e.g. WXY 1234" required maxlength="20"></div>
+        <div><label for="device">Device ID (IMEI)</label><input id="device" placeholder="15-digit IMEI or app ID" required maxlength="32"></div>
+        <button type="submit">Add lorry</button>
+      </div>
+      <p id="addMsg" class="msg"></p>
+    </form>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Name</th><th>Plate</th><th>Device ID</th><th>Status</th><th>Last position</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table>
+      <p id="listMsg" class="msg"></p>
+    </div>
+    <p class="muted" style="font-size:13px">Deactivated lorries disappear from the live map and the receiver ignores their tracker. Their history is kept.</p>
+  </main>
+  <script type="module" src="/js/vehicles.js"></script>
+</body>
+</html>

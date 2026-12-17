@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live map · MCX Lorry Tracking</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="split">
+    <aside>
+      <h2>Lorries <small id="updated">loading…</small></h2>
+      <div id="list"></div>
+      <div class="legend">
+        <span><i class="dot moving"></i>Moving</span>
+        <span><i class="dot stopped"></i>Stopped</span>
+        <span><i class="dot stale"></i>No update 15+ min</span>
+      </div>
+    </aside>
+    <div id="map" class="map"></div>
+  </main>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/js/live.js"></script>
+</body>
+</html>
