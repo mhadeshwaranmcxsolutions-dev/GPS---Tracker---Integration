@@ -48,6 +48,8 @@ export function baseMap(id) {
   const map = L.map(id).setView([3.139, 101.6869], 11); // Kuala Lumpur
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    // OpenStreetMap blocks tile requests that arrive without a Referer header.
+    referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   return map;

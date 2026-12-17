@@ -60,7 +60,7 @@ app.use(cookieSession({
 }));
 app.use((req, _res, next) => { req.sessionOptions.secure = req.secure; next(); });
 app.use((_req, res, next) => {
-  res.set({ 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'Cache-Control': 'no-store' });
+  res.set({ 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Cache-Control': 'no-store' });
   next();
 });
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
