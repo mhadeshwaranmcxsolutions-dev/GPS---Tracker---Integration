@@ -39,8 +39,8 @@ Everything runs with Docker Compose on one machine:
 
 1. Open a terminal (Windows: *PowerShell*; Mac: *Terminal*) and download the code:
    ```
-   git clone https://github.com/mhadeshwaranmcxsolutions-dev/mcx-lorry-tracker.git
-   cd mcx-lorry-tracker
+   git clone https://github.com/mhadeshwaranmcxsolutions-dev/GPS---Tracker---Integration.git
+   cd GPS---Tracker---Integration
    ```
 2. Make your settings file:
    ```

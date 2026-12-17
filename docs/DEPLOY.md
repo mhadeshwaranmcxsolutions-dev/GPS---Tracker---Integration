@@ -85,13 +85,13 @@ The repository is private, so the server needs a read-only key.
    cat ~/.ssh/github_deploy.pub
    ```
 2. Copy the line it prints (starts with `ssh-ed25519`).
-3. On GitHub, open the `mcx-lorry-tracker` repo → **Settings → Deploy keys → Add deploy key**. Title `mcx-tracker server`, paste the key, leave **Allow write access** unticked, **Add key**.
+3. On GitHub, open the `GPS---Tracker---Integration` repo → **Settings → Deploy keys → Add deploy key**. Title `mcx-tracker server`, paste the key, leave **Allow write access** unticked, **Add key**.
 4. Back on the server:
    ```
    printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
    cd /opt
-   git clone git@github.com:mhadeshwaranmcxsolutions-dev/mcx-lorry-tracker.git
-   cd mcx-lorry-tracker
+   git clone git@github.com:mhadeshwaranmcxsolutions-dev/GPS---Tracker---Integration.git
+   cd GPS---Tracker---Integration
    ```
    Type `yes` if asked about GitHub's fingerprint.
 
@@ -148,7 +148,7 @@ You should see "certificate obtained successfully". Now open **https://track.you
 
 ## Backups
 
-- A backup of the database is made **every night at 02:30** (Malaysia time) into `/opt/mcx-lorry-tracker/backups/`.
+- A backup of the database is made **every night at 02:30** (Malaysia time) into `/opt/GPS---Tracker---Integration/backups/`.
   The last 14 are kept (change `BACKUP_KEEP_DAYS` in `.env`).
 - Make one right now / test it:
   ```
@@ -157,13 +157,13 @@ You should see "certificate obtained successfully". Now open **https://track.you
   ```
 - **Copy backups off the server** now and then (run this on your laptop):
   ```
-  scp -r root@YOUR_SERVER_IP:/opt/mcx-lorry-tracker/backups ./mcx-backups
+  scp -r root@YOUR_SERVER_IP:/opt/GPS---Tracker---Integration/backups ./mcx-backups
   ```
   With DigitalOcean's weekly droplet backups (Step 1) you also have a full copy of the whole server.
 
 **Restoring a backup** (this replaces all current data):
 ```
-cd /opt/mcx-lorry-tracker
+cd /opt/GPS---Tracker---Integration
 docker compose stop web receiver
 docker compose exec -T db sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/tracker-YYYYMMDD-HHMM.dump
 docker compose start web receiver
@@ -172,14 +172,14 @@ docker compose start web receiver
 ## Updating to a new version
 
 ```
-cd /opt/mcx-lorry-tracker
+cd /opt/GPS---Tracker---Integration
 git pull
 docker compose up -d --build
 ```
 
 ## Everyday commands
 
-| Do this | Command (inside `/opt/mcx-lorry-tracker`) |
+| Do this | Command (inside `/opt/GPS---Tracker---Integration`) |
 |---|---|
 | Is everything running? | `docker compose ps` |
 | Live logs | `docker compose logs -f` (Ctrl+C to stop) |
